@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoneyAler - Leitor Inteligente</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background-color: #f0f2f5; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            margin: 0; 
+        }
+        .card { 
+            background: white; 
+            padding: 40px; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); 
+            text-align: center; 
+            width: 100%; 
+            max-width: 500px; 
+        }
+        h1 { color: #2c3e50; margin-bottom: 10px; }
+        p { color: #7f8c8d; margin-bottom: 30px; }
+        
+        input[type="file"] { margin-bottom: 20px; }
+        
+        button { 
+            background-color: #27ae60; 
+            color: white; 
+            border: none; 
+            padding: 12px 24px; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 16px; 
+            font-weight: bold; 
+            transition: background 0.3s; 
+        }
+        button:hover { background-color: #219150; }
+
+        #resultado { 
+            margin-top: 25px; 
+            text-align: left; 
+            white-space: pre-wrap; 
+            background: #f8f9fa; 
+            padding: 15px; 
+            border-radius: 8px; 
+            border: 1px solid #e9ecef;
+            display: none; 
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>🧾 MoneyAler</h1>
+        <p>Arraste sua Nota Fiscal ou Boleto aqui</p>
+        
+        <input type="file" id="arquivoInput" accept=".pdf, .jpg, .jpeg, .png">
+        <br>
+        <button onclick="enviarArquivo()">Ler Documento Agora</button>
+
+        <div id="resultado"></div>
+    </div>
+
+    <script>
+        async function enviarArquivo() {
+            const input = document.getElementById('arquivoInput');
+            const resultadoDiv = document.getElementById('resultado');
+            const btn = document.querySelector('button');
+
+            if (!input.files[0]) {
+                alert("Opa! Você esqueceu de selecionar o arquivo.");
+                return;
+            }
+
+            btn.innerText = "Lendo Inteligência...";
+            btn.disabled = true;
+            resultadoDiv.style.display = 'none';
+
+            const formData = new FormData();
+            formData.append('file', input.files[0]);
+
+            try {
+                const response = await fetch('/ler_documento', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                btn.innerText = "Ler Documento Agora";
+                btn.disabled = false;
+                resultadoDiv.style.display = 'block';
+
+                if (response.ok) {
+                    resultadoDiv.innerText = "✅ SUCESSO!\n\n" + data.texto_bruto;
+                } else {
+                    resultadoDiv.innerText = "❌ ERRO: " + data.erro;
+                }
+
+            } catch (error) {
+                btn.innerText = "Tentar Novamente";
+                btn.disabled = false;
+                alert("Erro de conexão com o servidor.");
+            }
+        }
+    </script>
+</body>
+</html>

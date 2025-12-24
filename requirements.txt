@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+flask
+pillow
+pytesseract
+pdf2image
+yfinance
+pandas
+numpy
+scikit-learn
+pytest
+
+# Optional (Reinforcement Learning - requires extra system deps):
+# stable-baselines3[extra]
